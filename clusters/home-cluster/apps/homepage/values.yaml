@@ -109,6 +109,9 @@ config:
           - "RCW Portal":
               href: https://rcw-portal.b164.dev/
               description: RCW Mitgliederportal
+          - "Knitting Game":
+              href: https://knitting-game.b164.dev/
+              description: Stricken
       - Security:
           - "Authentik":
               href: https://auth.b164.dev/

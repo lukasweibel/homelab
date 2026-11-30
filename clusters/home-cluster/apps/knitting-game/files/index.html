@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<title>Stricken</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{--fg:#000;--bg:#fff;--dim:#777;--off:#444;--hatch:rgba(0,0,0,.14);background:var(--bg);color:var(--fg);font:14px/1.3 ui-monospace,Menlo,Consolas,monospace;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body.inv{--fg:#fff;--bg:#000;--dim:#999;--off:#ccc;--hatch:rgba(255,255,255,.2)}
+#bg{position:fixed;inset:0;overflow:hidden;margin:0;font:inherit;line-height:1.1;color:#e6e6e6;white-space:pre;display:none;pointer-events:none}
+body.inv #bg{color:#1c1c1c}
+body[data-s="5"] #bg{display:block}
+#app{position:relative;max-width:400px;margin:0 auto;padding:12px 12px 48px;background:var(--bg);min-height:100vh}
+button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--fg);border-radius:0;padding:8px;width:100%;text-align:left;margin:0 0 6px;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
+button.down,button:active:not(:disabled){background:var(--fg);color:var(--bg)}
+button:disabled{border-style:dashed;color:var(--off);cursor:default;background-image:repeating-linear-gradient(135deg,transparent 0 3px,var(--hatch) 3px 4px)}
+button:disabled .l2{color:var(--off)}
+body[data-s="3"] button{border-style:dotted}
+body[data-s="4"] button,body[data-s="5"] button{border-style:dotted;border-width:2px}
+button:disabled{border-style:dashed!important}
+button span{display:block}
+button .l2{color:var(--dim);font-size:12px}
+button.down .l2,button:active:not(:disabled) .l2{color:var(--bg)}
+#knit{text-align:center;font-size:16px;padding:18px 8px;margin:8px 0}
+.sep{overflow:hidden;white-space:pre;line-height:1.1;margin:8px 0;-webkit-user-select:none;user-select:none}
+.row{display:flex;justify-content:space-between}
+[hidden]{display:none!important}
+.modes,.pbtns,.dbtns{display:flex;gap:6px}
+.modes button,.pbtns button,.dbtns button{text-align:center;margin:0}
+.pbtns,.dbtns{margin:6px 0}
+.pbtns+button{margin-top:6px}
+.hint{color:var(--dim);margin:4px 0}
+.row.bad{background:var(--fg);color:var(--bg);padding:0 4px}
+#artrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;column-gap:18px}
+#fireart{margin:6px 0}
+button.sel,button.sel .l2{background:var(--fg);color:var(--bg)}
+.modes button.on{background:var(--fg);color:var(--bg)}
+h2{font:inherit;margin:10px 0 6px}
+pre{margin:0;font:inherit;white-space:pre;overflow:hidden}
+#title{font-weight:bold;text-align:center;letter-spacing:1px}
+#log div{color:var(--dim)}
+#log div:last-child{color:var(--fg)}
+#art{text-align:center;margin:6px 0}
+#artbox{display:inline-block;text-align:left}
+.foot{color:var(--dim);font-size:12px;margin-top:20px;text-align:center}
+.foot a{color:inherit;text-decoration:underline;cursor:pointer}
+/* Laptop: Spalten nebeneinander, kein Scrollen der Seite */
+@media (min-width:900px){
+ html,body{height:100%;overflow:hidden}
+ #app{max-width:1240px;height:100vh;min-height:0;padding:10px 20px;display:flex;flex-direction:column}
+ #cols{flex:1;min-height:0;display:flex;justify-content:center;gap:22px}
+ #cols>*{flex:0 1 380px;min-width:0;min-height:0;overflow-y:auto}
+ #cols>*+*{border-left:1px dashed var(--fg);padding-left:22px}
+ #mid>.top>.sep:first-child,#side>.top>.sep:first-child{display:none}
+ h2{margin-top:0}
+ button{padding:6px 8px;margin-bottom:5px}
+ #knit{padding:14px 8px;margin:6px 0}
+ .sep{margin:5px 0}
+ .foot{margin-top:4px}
+}
+@media (min-width:900px) and (max-height:760px){
+ body{font-size:13px;line-height:1.2}
+ button{padding:3px 8px;margin-bottom:3px}
+ button .l2{font-size:11px}
+ #knit{padding:9px 8px;margin:4px 0;font-size:15px}
+ .sep{margin:3px 0}
+ #art{margin:2px 0}
+ .row{line-height:1.15}
+ #log div:first-child:nth-last-child(3){display:none}
+ #fire{padding:2px 8px}
+ #fire .l2{display:none}
+ #firebox{line-height:1.1}
+ #artbox{line-height:1.1}
+ #bar{line-height:1.15}
+}
+@media (min-width:900px) and (max-height:620px){
+ #r-pieces{display:none}
+ #art,#fireart{margin:0}
+ body{font-size:12.5px}
+ #log div:not(:last-child){display:none}
+ #knit{padding:6px 8px;margin:3px 0}
+ .sep{margin:2px 0}
+}
+#admin{position:fixed;left:6px;bottom:6px;z-index:4;max-width:min(380px,calc(100vw - 12px));background:var(--bg);border:1px solid var(--fg);padding:4px 6px;font-size:11px}
+#admin summary{cursor:pointer}
+#adm{max-height:45vh;overflow-y:auto;margin-top:4px}
+#adm h3{font:inherit;font-weight:bold;margin:6px 0 2px}
+#adm button{width:auto;display:inline-block;margin:2px 2px 0 0;padding:3px 6px;font-size:11px}
+#card{position:fixed;inset:0;background:rgba(255,255,255,.93);z-index:5;display:none;align-items:center;justify-content:center;padding:16px}
+body.inv #card{background:rgba(0,0,0,.93)}
+#card.on{display:flex}
+#card .box{max-width:380px;width:100%;border:1px solid var(--fg);background:var(--bg);padding:14px}
+#card pre{text-align:left;margin-bottom:10px}
+#card p{margin:8px 0 14px}
+</style>
+</head>
+<body data-s="1">
+<pre id="bg"></pre>
+<div id="app">
+  <div id="title"></div>
+  <div class="sep"></div>
+  <div id="cols">
+  <div id="main">
+  <div id="log"></div>
+  <div class="sep"></div>
+  <div class="row" id="r-total"><span>Maschen</span><b id="v-total"></b></div>
+  <div class="row" id="r-wool"><span>Wolle</span><b id="v-wool"></b></div>
+  <div class="row"><span id="l-coins">Taler</span><b id="v-coins"></b></div>
+  <div class="row" id="r-pieces"><span>Stücke</span><b id="v-pieces"></b></div>
+  <div class="row" id="r-rate"><span>Tempo</span><b id="v-rate"></b></div>
+  <div class="row" id="r-temp" hidden><span>Temperatur</span><b id="v-temp"></b></div>
+  <div class="row" id="r-eff" hidden><span>Erzeugung</span><b id="v-eff"></b></div>
+  <div class="row" id="r-draft" hidden><span>Klappe</span><b id="v-draft"></b></div>
+  <div class="row" id="r-wood" hidden><span>Holz</span><b id="v-wood"></b></div>
+  <div class="sep"></div>
+  <div id="artrow">
+    <div id="art"><pre id="artbox"></pre></div>
+    <div id="fireart" hidden><pre id="firebox"></pre></div>
+  </div>
+  <pre id="bar" style="text-align:center"></pre>
+  <div class="sep"></div>
+  <button id="knit"></button>
+  <button id="wool"></button>
+  <div id="firesec" hidden>
+    <div class="dbtns"><button data-d="-0.1">-10</button><button data-d="-0.02">-2</button><button data-d="0.02">+2</button><button data-d="0.1">+10</button></div>
+    <button id="fire"><span></span><span class="l2"></span></button>
+  </div>
+  </div>
+  <div id="mid" hidden>
+  <div id="ordsec" hidden>
+    <div class="sep"></div>
+    <h2>AUFTRÄGE</h2>
+    <div class="hint">Antippen nimmt an, nochmal antippen bricht ab. Der Preis wird bei Fertigstellung gezahlt.</div>
+    <div id="orders"></div>
+  </div>
+  <div id="gensec" hidden>
+    <div class="sep"></div>
+    <h2>HELFERINNEN</h2>
+    <div class="modes"><button data-m="1">x1</button><button data-m="10">x10</button><button data-m="0">Max</button></div>
+    <div id="gens" style="margin-top:6px"></div>
+  </div>
+  </div>
+  <div id="side" hidden>
+    <div id="marketsec" hidden>
+      <div class="sep"></div>
+      <h2>MARKT</h2>
+      <div class="row"><span>Preis</span><b id="m-price"></b></div>
+      <div class="row"><span>Nachfrage</span><b id="m-dem"></b></div>
+      <div class="row"><span>Lager</span><b id="m-stock"></b></div>
+      <div id="m-hint" class="hint"></div>
+      <div class="pbtns"><button data-d="-0.25">-25%</button><button data-d="-0.05">-5%</button><button data-d="0.05">+5%</button><button data-d="0.25">+25%</button></div>
+      <button id="ad"><span></span><span class="l2"></span></button>
+    </div>
+    <div id="choicesec" hidden>
+      <div class="sep"></div>
+      <h2 id="ch-h"></h2>
+      <div id="choices"></div>
+    </div>
+    <div id="upgsec" hidden>
+      <div class="sep"></div>
+      <h2>VERBESSERUNGEN</h2>
+      <div id="upgs"></div>
+    </div>
+  </div>
+  </div>
+  <div class="sep"></div>
+  <div class="foot">Speichert automatisch. <a id="reset">Neu anfangen</a></div>
+  <details id="admin" hidden><summary>ADMIN</summary><div id="adm"></div></details>
+</div>
+<div id="card"><div class="box"><pre id="c-art"></pre><b id="c-title"></b><p id="c-text"></p><button id="c-ok">weiter</button></div></div>
+
+<script>
+// ===== LOGIK (kein DOM) =====
+// Namen und Texte hier anpassen.
+const CONFIG={sofie:'Sofie',endNote:''};
+
+const A=s=>s.raw[0].replace(/^\n|\n$/g,'').split('\n');
+
+const SCHAL=A`
+  ________________________
+ /VVVVVVVVVVVVVVVVVVVVVVVV\
+ \^^^^^^^^^^^^^^^^^^^^^^^^/
+  ||| ||| ||| ||| ||| |||`;
+const DINO=A`
+     _/\/\/\/\/\/\_
+    /    ______    \
+   /    / o  o \    \
+  /____/   ww   \____\
+  |    \  ____  /    |
+  |     \______/     |
+  |__________________|`;
+const NORWEGER=A`
+    ,-._________.-,
+   /  |*+*+*+*+*|  \
+  /   |+*+*+*+*+|   \
+  \   |*+*+*+*+*|   /
+   \__|vvvvvvvvv|__/
+      |_________|`;
+const STRAMPLER=A`
+      _  _
+     ( \/ )
+   .-'    '-.
+  / /|    |\ \
+  \_\|    |/_/
+     |    |
+     | /\ |
+    _|    |_
+   (_/    \_)`;
+
+// Zeichnungen für die grossen Wechsel
+const KREIS=A`
+   o      o      o
+  /|\    /|\    /|\
+  _|_    _|_    _|_
+ (___)  (___)  (___)`;
+const MARKTSTAND=A`
+    __________
+   /^^^^^^^^^^\
+   |vVvVvVvVvV|
+   |          |
+   | []  [] []|
+   |__________|`;
+const MASCHINE=A`
+    _________
+   | o  o  o |==>
+   |_________|
+   |V^V^V^V^V|
+   |^V^V^V^V^|
+   '-.-.-.-.-'`;
+
+const STAPEL=A`
+        _____________
+       |V^V^V^V^V^V^V|
+       |_____________|
+     |^V^V^V^V^V^V^V^V^|
+     |_________________|
+   |V^V^V^V^V^V^V^V^V^V^V|
+   |_____________________|
+ |^V^V^V^V^V^V^V^V^V^V^V^V^|
+ |_________________________|`;
+
+const SCENES=[
+A`
+ ____________________________
+| [+]        ___      ____  |
+|           |___|    |    | |
+|  ()    ___|___|___ |____| |
+|_______/___________\_______|`,
+A`
+             ~
+            ~
+    /\      _|_      /\
+   /  \    /   \    /  \
+  /____\  /_____\  /____\
+  |[][]|  |[][] |  |[][]|
+  |[][]|  |[][] |  |[][]|
+  |_oo_|  |_oo__|  |_oo_|`,
+A`
+   __    ___    __   ____
+  |  |  |   |  |  | |    |
+  |[]|__|[] |__|[]|_| [] |
+ _|__|__|___|__|__|_|____|_`,
+A`
+  +       +
+ /^\     /^\    .-------.
+ |.|_____|.|   /_________\
+ |.|     |.|   |_|_|_|_|_|
+ | |_[_]_| |   | | | | | |
+ |_|_____|_|   |_|_|_|_|_|
+~-~-~-~-~-~-~-~-~-~-~-~-~-~`,
+A`
+      /\      /\
+     /  \    /  \
+  __/____\__/____\__
+        ^__^
+        (oo)\_______
+        (__)\       )\/\
+            ||----w |
+~~~~~~~~~~~~~~~~~~~~~~~`,
+A`
+     _.-~~~~-._
+   .'  o   _   '.
+  /  _  .-' '-.  \
+  \ ( )  '-.-'  _/
+   '._  o   _.-'
+      '-.__.-'`,
+A`
+ .   *    .    +    .   *   .
+    *   .-~~~~~-.      .
+ +     (  Strick )   *
+   .    '-~~~~~-'  .     +`,
+];
+
+const STAGES=[0,100,1500,20000,300000];
+const SKINS=[
+ {t:'STRICKEN',sep:['-'],l:'[ ',r:' ]',b:'Masche stricken'},
+ {t:'STRICKEN',sep:['- '],l:'[ ',r:' ]',b:'Masche stricken'},
+ {t:'S T R I C K E N',sep:['vvvv'],l:'< ',r:' >',b:'Masche stricken'},
+ {t:'vVv STRICKEN vVv',sep:['v^v^'],l:'(o) ',r:' (o)',b:'Masche stricken (hilft)'},
+ {t:'VvV ES STRICKT VvV',sep:['VvVv','^v^v'],l:'(oo) ',r:' (oo)',b:'Mitstricken'},
+];
+
+// id, Name, Maschen/s, Grundkosten, sichtbar ab Maschen
+const GENS=[
+ ['freundin','Strickfreundin',.5,45,30],
+ ['kreis','Strickkreis',4,1200,100],
+ ['maschine','Strickmaschine',32,37000,1500],
+ ['fabrik','Strickfabrik',260,1.3e6,6000],
+ ['roboter','Strickroboter',2100,4.8e7,20000],
+ ['nadel','Selbststrickende Nadel',17000,1.8e9,80000],
+ ['wolke','Strickwolke',140000,7.4e10,300000],
+ ['weltenstrickerin','Weltenstrickerin',1.1e6,3.6e12,3e6],
+ ['kosmos','Kosmisches Garn',9e6,1.9e14,3e7],
+];
+
+// Wirkung: click, prod, val, wool = Faktoren, auto = Wolle automatisch nachkaufen
+const UPGS=[
+ {id:'bambus',name:'Bambusnadeln',desc:'Klick x2',cost:40,at:20,fx:{click:2}},
+ {id:'abo',name:'Woll-Abo',desc:'Wolle wird automatisch nachgekauft',cost:150,at:60,fx:{auto:1}},
+ {id:'weich',name:'Weiche Wolle',desc:'Stücke 50% wertvoller',cost:500,at:150,fx:{val:1.5}},
+ {id:'abend',name:'Strickabend',desc:'Helferinnen x2',cost:12000,at:500,fx:{prod:2}},
+ {id:'merino',name:'Merino',desc:'Stücke x2 wertvoller',cost:76000,at:1500,fx:{val:2}},
+ {id:'schafe',name:'Eigene Schafe',desc:'Wolle 70% günstiger',cost:1.8e5,at:3000,fx:{wool:.3}},
+ {id:'buch',name:'Musterbuch',desc:'Helferinnen x2',cost:6.2e5,at:6000,fx:{prod:2}},
+ {id:'preis',name:'Preisalgorithmus',desc:'Der Preis stellt sich selbst ein',cost:8e5,at:8000,fx:{autoPrice:1}},
+ {id:'zopf',name:'Zopfmuster',desc:'Stücke x2 wertvoller',cost:4.1e6,at:20000,fx:{val:2}},
+ {id:'algo',name:'Strickalgorithmus',desc:'Helferinnen x2',cost:2.3e7,at:60000,fx:{prod:2}},
+ {id:'jacq',name:'Jacquard',desc:'Stücke x3 wertvoller',cost:1.4e8,at:300000,fx:{val:3}},
+ {id:'selbst',name:'Selbstverliebte Nadeln',desc:'Helferinnen x2',cost:1e9,at:1e6,fx:{prod:2}},
+ {id:'wolkenwolle',name:'Wollwolke',desc:'Wolle fast gratis',cost:4.2e9,at:2e6,fx:{wool:.1}},
+ {id:'faden',name:'Unendlicher Faden',desc:'Helferinnen x3',cost:4.7e10,at:1e7,fx:{prod:3}},
+ {id:'weltgarn',name:'Weltgarn',desc:'Stücke x3 wertvoller',cost:1.2e12,at:1e8,fx:{val:3}},
+];
+
+// Stücke pro Stufe, werden der Reihe nach gestrickt. [Name, Zeichnung]
+const ITEMS_KLEIN=[
+['Schal',SCHAL],
+['Mütze',A`
+       o
+     .-'-.
+    /VvVvV\
+   /^v^v^v^\
+  |=========|
+  |=========|
+  '---------'`],
+['Socke',A`
+   .=====.
+   |VVVVV|
+   |^^^^^|
+   |VVVVV|
+   |     '--.
+   |        |
+   '-v^v^v^-'`],
+['Handschuhe',A`
+   _   _   _   _
+  | | | | | | | |
+  |V| |V| |V| |V|
+ _|^|_|^|_|^|_|^|_
+/ VVVVVVVVVVVVVVV  \
+\ ^^^^^^^^^^^^^^^  /
+ '-.___________.-'
+    |=========|`],
+['Stirnband',A`
+     ______________
+   .'VvVvVvVvVvVvV '.
+  (  ^v^v^v^v^v^v^   )
+   '.______________.'`],
+['Topflappen',A`
+       .-.
+   ____( )____
+  |*+*+*+*+*+*|
+  |+*+*+*+*+*+|
+  |*+*+*+*+*+*|
+  '------------'`],
+['Waschlappen',A`
+   o    O   o
+  .--------------.
+  |V^V^V^V^V^V^V |
+  |^V^V^V^V^V^V^ |
+  |V^V^V^V^V^V^V |
+  '--------------'`],
+['Untersetzer',A`
+     .-~~~~~-.
+   .'o o o o o'.
+  ( o o o o o o )
+   '.o o o o o.'
+     '-.___.-'`],
+['Pulswärmer',A`
+  .=======.   .=======.
+  |VvVvVvV|   |VvVvVvV|
+  |^v^(_)^|   |^v^(_)^|
+  |VvVvVvV|   |VvVvVvV|
+  '======='   '======='`],
+['Babysocken',A`
+  .==.    .==.
+  |VV|    |VV|
+  |^^|    |^^|
+  |  '-.  |  '-.
+  '-----' '-----'`],
+['Hase',A`
+    (\_/)
+    (o.o)
+   <(VVV)>
+    (^^^)
+    (_|_)`],
+['Eierwärmer',A`
+     .---.
+    /vVvVv\
+   |VvVvVvV|
+   |^v^v^v^|
+   '-------'`],
+['Weihnachtssocke',A`
+   .=======.
+   |*+*+*+*|
+   |=======|
+   |VVVVVVV|
+   |^^^^^^^|
+   |      '--.
+   |   *     |
+   '---------'`],
+['Flaschenhülle',A`
+      [=]
+     .| |.
+    /VVVVV\
+   |^^^^^^^|
+   |VVVVVVV|
+   |^^^^^^^|
+   '-------'`],
+];
+
+const ITEMS_MITTEL=[
+['Dino Pullover',DINO],
+['Bommelmütze',A`
+       .:::.
+      ( ::: )
+       '-.-'
+     .-'---'-.
+    /VvVvVvVvV\
+   /^v^v^v^v^v^\
+  |=============|
+  |=============|`],
+['Loopschal',A`
+    .-==========-.
+   /  VvVvVvVvVv  \
+  |  ^v^v^v^v^v^v  |
+   \  VvVvVvVvVv  /
+    '-==========-'`],
+['Beinstulpen',A`
+  |=====|   |=====|
+  |VvVvV|   |VvVvV|
+  |^v^v^|   |^v^v^|
+  |VvVvV|   |VvVvV|
+  |^v^v^|   |^v^v^|
+  |VvVvV|   |VvVvV|
+  '-----'   '-----'`],
+['Kniestrümpfe',A`
+  |=====|   |=====|
+  |=====|   |=====|
+  |VVVVV|   |VVVVV|
+  |^^^^^|   |^^^^^|
+  |VVVVV|   |VVVVV|
+  |     '-. |     '-.
+  '-------' '-------'`],
+['Strickweste',A`
+   ._        _.
+  /  '.    .'  \
+  |    \  /    |
+  | VV  \/  VV |
+  | ^^  ||  ^^ |
+  |_____||_____|`],
+['Babyjäckchen',A`
+   .-.      .-.
+  /   '-..-'   \
+ /  vV  ||  Vv  \
+ |  ^v  ||  v^  |
+ |_  o  ||  o  _|
+   |____||____|`],
+['Kinderpulli',A`
+    ,-.____.-,
+   /  |====|  \
+  /___|----|___\
+  |   |====|   |
+  |   |----|   |
+  |___|====|___|`],
+['Kissenhülle',A`
+  o--------------o
+  |  *+*+*+*+*+  |
+  |  +*+*+*+*+*  |
+  |  *+*+*+*+*+  |
+  o--------------o`],
+['Einkaufsnetz',A`
+    .-----.
+   /       \
+  |  _____  |
+  | |#|#|#| |
+  | |#|#|#| |
+  | |#|#|#| |
+  '---------'`],
+['Schultertuch',A`
+  ___________________
+  \VvVvVvVvVvVvVvVvV/
+    \^v^v^v^v^v^v^/
+      \VvVvVvVvV/
+        \^v^v^/
+          \V/`],
+['Fäustlinge',A`
+     .-----.
+    /       \
+   |  \|/    |
+   | --*--   |
+   |  /|\    |
+   |=========|
+   '---------'`],
+['Wärmflaschenhülle',A`
+        ___
+       |   |
+     .-'---'-.
+    /VvVvVvVvV\
+   |^v^v^v^v^v|
+   |VvVvVvVvV |
+    \^v^v^v^v/
+     '-----'`],
+['Hausschuhe',A`
+    ___           ___
+  .'   '-.      .'   '-.
+ /  VvVv  \    /  VvVv  \
+(  ^v^v^v  )  (  ^v^v^v  )
+ '--------'    '--------'`],
+['Ohrenklappenmütze',A`
+     .-----.
+    /VvVvVvV\
+   |^v^v^v^v^|
+   |=========|
+   |VV|   |VV|
+   |^^|   |^^|
+   '--'   '--'
+    ()     ()`],
+['Kapuzenschal',A`
+      .-----.
+     /  ___  \
+    /  /   \  \
+   |  | o o |  |
+   |   \_^_/   |
+    \  VvVvV  /
+     '-VvVvV-'`],
+['Pullunder',A`
+    ___      ___
+   /   \____/   \
+   |    VvVv    |
+   |    ^v^v    |
+   |    VvVv    |
+   |____^v^v____|`],
+['Teddy',A`
+   (")_(")
+  ( o . o )
+  (  \_/  )
+   /VvVvV\
+  (_^v^v^_)`],
+];
+
+const ITEMS_GROSS=[
+['Norweger Pullover',NORWEGER],
+['Zopfpullover',A`
+    ,-._______.-,
+   /  |}{}{}{}{|  \
+  /   |{}{}{}{}|   \
+  \   |}{}{}{}{|   /
+   \__|{}{}{}{}|__/
+      |_______|`],
+['Strickjacke',A`
+    ,-._______.-,
+   /  |VVV|VVV|  \
+  /   |^^^o^^^|   \
+  \   |VVVoVVV|   /
+   \__|^^^o^^^|__/
+      |___|___|`],
+['Poncho',A`
+       ____
+      / VV \
+     /  ^^  \
+    / VvVvVv \
+   / ^v^v^v^v \
+  /VvVvVvVvVvV \
+ /_^v^v^v^v^v^v_\
+ ||||||||||||||||`],
+['Patchwork Decke',A`
+  +-----+-----+-----+
+  |VVVVV|*+*+*|=====|
+  |VVVVV|+*+*+|=====|
+  +-----+-----+-----+
+  |#####|^v^v^|:::::|
+  |#####|v^v^v|:::::|
+  +-----+-----+-----+`],
+['Kuscheldecke',A`
+   ____________________
+  |VvVvVvVvVvVvVvVvVvVv|
+  |^v^v^v (=^.^=) ^v^v^|
+  |VvVvVvVvVvVvVvVvVvVv|
+  |^v^v^v^v^v^v^v^v^v^v|
+  ||||||||||||||||||||||`],
+['Strickkleid',A`
+     .---.
+    /     \
+   |  VvV  |
+   |  ^v^  |
+  /  VvVvV  \
+ /  ^v^v^v^  \
+/ VvVvVvVvVvV \
+'-------------'`],
+['Strickmantel',A`
+   ,-./\/\.-,
+  / | |  | | \
+ /  | |  | |  \
+ |VV| o  o |VV|
+ |^^| o  o |^^|
+ |VV| o  o |VV|
+ |__|______|__|`],
+['Rollkragenpullover',A`
+      .-====-.
+      |VvVvVv|
+    ,-'^v^v^v'-,
+   /  VvVvVvVv  \
+  /   ^v^v^v^v   \
+  |___VvVvVvVv___|`],
+['Weihnachtspulli',A`
+    ,-._________.-,
+   /  |    *    |  \
+  /   |   /v\   |   \
+  \   |  /vVv\  |   /
+   \__| /vVvVv\ |__/
+      |_________|`],
+['Hängematte',A`
+  O                      O
+  |\                    /|
+  | '.VvVvVvVvVvVvVvVv.' |
+  |   '-.^v^v^v^v^v.-'   |
+  |       '-------'      |`],
+['Strickteppich',A`
+     .-~~~~~~~~~-.
+   .'*+*+*+*+*+*+*'.
+  (+*+*+*+*+*+*+*+*+)
+   '.*+*+*+*+*+*+*.'
+     '-~~~~~~~~~-'`],
+['Sofabezug',A`
+   .--------------------.
+  /|VvVvVvVvVvVvVvVvVvVv|\
+ | |^v^v^v^v^v^v^v^v^v^v| |
+ | |VvVvVvVvVvVvVvVvVvVv| |
+ |_|____________________|_|
+   |_|                |_|`],
+['Strickbaum',A`
+         *
+        /v\
+       /VvV\
+      /^v^v^\
+     /VvVvVvV\
+    /^v^v^v^v^\
+   /VvVvVvVvVvV\
+        |||`],
+['Baumschal',A`
+    .-~~~~-.
+  .'  ~~~~  '.
+ (  ~~~~~~~~  )
+  '-.______.-'
+     |VvVv|
+     |^v^v|
+     |VvVv|
+    _|_||_|_`],
+['Fahrradüberzug',A`
+       __o
+     _ \<_
+    (V)/(V)
+  ^v^v^v^v^v^v`],
+['Strickauto',A`
+        _____
+      _/VvVvV\_
+   __/ ^v^v^v^ \__
+  |  VvVvVvVvVvV  |
+  '-(O)-------(O)-'`],
+['Strickhaus',A`
+        /\
+       /vV\
+      /^v^v\
+     /VvVvVv\
+     |^v^v^v|
+     |VV[]VV|
+     |^^[]^^|
+     '------'`],
+];
+
+// val = Taler pro Masche, wp = Wollpreis pro Masche, size = Maschen pro Stück
+const PROJECTS=[
+ {id:'schal',from:0,size:30,val:.5,wp:.15,items:ITEMS_KLEIN},
+ {id:'dino',from:400,size:150,val:1.2,wp:.4,items:ITEMS_MITTEL},
+ {id:'norweger',from:20000,size:500,val:4,wp:1.2,items:ITEMS_GROSS},
+ {id:'welt',from:300000,val:10,wp:3},
+];
+
+// Orte der Übernahme. at = erzeugte Wärme, ab der der Ort an der Reihe ist.
+// Aufträge (nur vor dem Markt): feste Maschenzahl, fester Preis, wird bei Fertigstellung gezahlt.
+// at = ab so vielen Maschen verfügbar. Jeder Auftrag nur einmal.
+const ORDERS=[
+ {id:'sofie',name:CONFIG.sofie+'s Schal',art:SCHAL,size:60,price:100,at:20,
+  card:['FERTIG: '+CONFIG.sofie.toUpperCase()+'S SCHAL',SCHAL,'Er ist etwas lang geraten. '+CONFIG.sofie+' hat nichts gesagt, aber sie trägt ihn.']},
+ {id:'bommel',name:'Bommelmütze',art:ITEMS_MITTEL[1][1],size:80,price:150,at:60,
+  say:'Bommelmütze verkauft. Der Bommel war Absicht.'},
+ {id:'dino',name:'Dino Pullover',art:DINO,size:150,price:330,at:120,
+  card:['FERTIG: DINO PULLOVER',DINO,'Er hat Stacheln. Das war Absicht. Er ist etwas gross geraten.']},
+ {id:'strampler',name:'Baby Strampler',art:STRAMPLER,size:250,price:600,at:250,
+  card:['FERTIG: BABY STRAMPLER',STRAMPLER,'Er ist sehr klein. Du schaust ihn länger an als nötig.']},
+ {id:'decke',name:'Kuscheldecke',art:ITEMS_GROSS[5][1],size:400,price:1000,at:500,
+  say:'Kuscheldecke abgeliefert. Sie wiegt mehr als die Katze.'},
+];
+
+// Reihenfolge: Wohnzimmer, Strasse, Stadt, dann das Haus mit dem Ofen. Ab dort gilt die Temperaturregelung bis zum Ende.
+const LEVELS=[
+ {n:'Wohnzimmer',at:0,art:SCENES[0]},{n:'Breitestrasse',at:1e12,art:SCENES[2]},{n:'Winterthur',at:5e14,art:SCENES[3]},
+ {n:'Breitestrasse 164',at:5e15,art:SCENES[1]},{n:'Schweiz',at:2e16,art:SCENES[4]},{n:'Planet',at:5e16,art:SCENES[5]},{n:'Universum',at:8e16,art:SCENES[6]},
+];
+const HOUSE=3; // Index von Breitestrasse 164
+const END=1.2e17;
+
+// Markt (Stufe 3 und 4): Preis einstellen, Nachfrage fällt mit dem Preis.
+// Beim Preis, bei dem die Nachfrage der Produktion entspricht, ist der Ertrag am grössten.
+const ELAST=1.6,PMIN=.2,PMAX=4;
+const ADS=[1e4,6e4,3e5,1.5e6]; // Kosten pro Werbungsstufe, je x2 Nachfrage
+
+// Ofen (Stufe 5): Das Feuer brennt in Echtzeit herunter, auch wenn das Spiel zu ist.
+// Ist es aus, steht alles still, bis sie wieder anheizt. Ein Antippen genügt.
+// Haus mit Ofen (ab Breitestrasse 164): Temperatur zwischen 14 und 27 Grad halten.
+// Die Klappe (0 bis 1) bestimmt Heizleistung und Holzverbrauch. Die Temperatur folgt langsam dem Gleichgewicht
+// T_aussen + Klappe * T_GAIN. Zwischen T_LO und T_HI strickt alles voll, ausserhalb sinkt die Leistung bis FLOOR.
+// Draussen schwankt es um T_OUT mit +/- T_WAVE über WAVE_PERIOD Sekunden, im Sturm ist es T_STORM. Die richtige Klappenstellung wandert also.
+// Die Heizkraft hängt am Holzstand: Frisches Holz brennt heiss (G_LO + G_SPAN), fast leeres schwach (G_LO). Darum muss die Klappe laufend nachgestellt werden.
+const T_MIN=14,T_MAX=27,T_LO=21,T_HI=23,T_OUT=4,T_WAVE=4,WAVE_PERIOD=600,T_STORM=-8,T_GAIN=34,T_TAU=150,FLOOR=.3,G_LO=.7,G_SPAN=.6;
+const WOOD_MAX=240,WOOD_LOG=120; // Holz in Klappen Sekunden: bei Klappe 50% hält ein Scheit 4 Min, das Lager fasst zwei
+// Schneesturm: draussen wird es kalt. Er kommt alle GAP Sekunden und dauert DUR Sekunden.
+const STORM_GAP=[900,1800],STORM_DUR=[180,300];
+const rnd=([a,b])=>a+Math.random()*(b-a);
+
+// Wärme (Stufe 5): pro Ort ein Bonus zur Wahl
+const OPTS=[
+ {fx:{val:1.6},d:'Wärme +60%'},
+ {fx:{cost:.1},d:'Helferinnen 90% günstiger'},
+];
+const CHOICES=[
+ ['Kamin anzünden','Wollschrank leeren'],
+ ['Gehweg heizen','Postbotin überreden'],
+ ['Fernwärme einschalten','Stadthaus um Wolle bitten'],
+ ['Zweites Scheit zurechtlegen','Nachbarn einladen'],
+ ['Sonne einladen','Schafe einwandern lassen'],
+ ['Kern erwärmen','Mond als Knäuel nutzen'],
+ ['Urknall wiederholen','Schwarzes Loch als Knäuel'],
+];
+
+// Sprüche, die im Meldungsfeld durchlaufen. Eine Liste pro Stufe, dazu Listen für Ort, Sturm, wenig Glut und kaltes Haus.
+const FLAV=[
+ ['Eine Masche. Dann noch eine.','Das Knäuel rollt unters Sofa.','Du zählst Reihen. Niemand hat dich darum gebeten.','Die Maschenprobe stimmt fast.',
+  'Die Nadeln klackern. Das Haus hört zu.','Du hast dich verzählt. Du merkst es erst in drei Reihen.','Die Wolle kratzt ein bisschen. Das ist ein gutes Zeichen.',
+  'Du sagst nur noch kurz fertig. Es ist nie kurz.','Das Muster sagt rechts, links, rechts. Du auch.','Eine Masche fällt. Du tust, als hättest du es nicht gesehen.',
+  'Die Anleitung hat ein Foto. Dein Ergebnis hat ein anderes.','Draussen ist Tag. Hier ist Reihe 14.'],
+ ['Eine Strickfreundin bringt Kuchen. Und Wolle.','Jemand fragt, ob du das alles selbst trägst.','Der Stash hat jetzt ein eigenes Regal.','Ein UFO ist fertig. Drei neue sind angefangen.',
+  'Beim Strickabend wird mehr geredet als gestrickt. Es wird trotzdem gestrickt.','Jemand hat die Anleitung falsch gelesen. Es sieht nach Absicht aus.','Der Tee ist kalt. Die Reihe ist warm.',
+  'Zwei Nadeln, vier Meinungen.','Du kaufst Wolle für ein Projekt. Sie gehört schon einem anderen.','Die Nachbarin fragt nach dem Preis. Du sagst unbezahlbar. Sie hört bezahlbar.',
+  'Ein Pullover ist zu gross. Er wird ein Geschenk.','Die Katze liegt auf dem Knäuel. Das Projekt ruht.'],
+ ['Die Maschine summt in Maschen.','Ein Schaf schaut dich an. Es weiss etwas.','Die Fehlmasche war drei Reihen her. Die Maschine hat sie nicht gesehen.','Der Postbote bringt nur noch Wolle.',
+  'Die Maschine hat keine Meinung zum Muster. Das ist ihr Vorteil.','Das Lager ist voll. Die Käufer sind es nicht.','Jemand hat den Preis geändert. Du warst es.',
+  'Es wird gefeilscht. Um Maschen.','Die Strickmaschine fragt nicht nach Pausen. Du schon.','Die Wolle kommt in Paletten. Das Wohnzimmer in Kisten.',
+  'Die Werbung sagt handgestrickt. Es stimmt, irgendwie.','Ein Kunde möchte es kleiner. Er meint den Preis.'],
+ ['Die Maschine strickt schneller, als du zählst.','Dein Daumen ist überflüssig. Er klickt trotzdem.','Die Ränder sehen anders aus.','Es riecht nach Lanolin.',
+  'Der Algorithmus hat ein Zopfmuster gelernt. Er ist stolz.','Du hast die Anleitung nicht mehr gelesen. Es lief trotzdem.','Die Knöpfe sind jetzt wirklich Knöpfe.',
+  'Etwas strickt an der Ecke weiter. Niemand hat es angestellt.','Das Fliessband hat Reihen. Und Zeit.','Die Nadeln sind leiser geworden. Das macht dich nervös.',
+  'Die Maschine hat Feierabend nicht verstanden.','Du bestellst Wolle in Tonnen. Es klingt nach einem Fehler.'],
+ ['Das Sofa ist jetzt Teil des Strickstücks.','Draussen ist es sehr weich.','Die Maschenprobe stimmt immer.','Es fehlt eine Reihe. Es fehlt immer eine Reihe.',
+  'Die Wolle wächst jetzt von selbst. Niemand hat gefragt.','Das Holz knackt. Die Maschen auch.','Alles ist warm. Das ist verdächtig.',
+  'Du hast aufgehört, Reihen zu zählen. Das Haus zählt für dich.','Die Nachbarn rufen nicht mehr an. Sie sitzen drin.','Jede Fläche hat ein Muster bekommen. Die Wand zwei.',
+  'Der Ofen bollert. Das Haus atmet aus.','Das Licht fällt jetzt weich. Weil es gestrickt ist.',
+  'Draussen steht jemand und friert höflich.','Der Winter wartet. Er hat Zeit.','Die Leute am Fenster haben aufgehört zu klopfen. Sie warten.',
+  'Niemand hat gesagt, dass es aufhört.','Der Schnee fällt nicht mehr. Er schaut zu.','Alle wollen Wärme. Du hast nur zwei Hände.'],
+];
+const FLAV_COLD=['Es ist still. Die Nadeln liegen.','Der Ofen ist kalt. Die Maschen auch.','Das Haus wartet auf Holz.','Du siehst deinen Atem. Das Garn auch.',
+ 'Die Katze sitzt auf dem Ofen. Der Ofen ist nicht schuld.','Kalte Finger stricken schlecht. Das weiss jede.','Jemand müsste nachlegen. Du schaust die Katze an.',
+ 'Die Glut ist weg. Der Aschekasten ist voll Geschichte.'];
+const FLAV_HOT=['Das Haus schwitzt. Die Wolle auch.','Du hast die Ärmel hochgekrempelt. Gestrickt natürlich.','Das Fenster müsste auf. Der Ofen sagt nein.',
+ 'Die Katze liegt auf dem Boden, möglichst flach.','Die Maschen werden weich. Zu weich.','Es ist so warm, dass die Schafe neidisch wären.',
+ 'Das Thermometer lügt nicht. Es übertreibt höchstens.','Klappe zu, Hemd aus. Fast.'];
+const FLAV_LOW=['Die Flammen werden klein.','Das Holz ist fast durch.','Es knistert leiser. Das Haus merkt es zuerst.','Ein Scheit würde jetzt helfen.',
+ 'Die Glut leuchtet noch. Noch.','Du denkst an den Holzstapel hinter dem Haus.'];
+const FLAV_STORM=['Draussen schneit es quer.','Der Wind drückt gegen die Fenster. Der Ofen frisst Holz.','Schneesturm. Die Tür bleibt zu.','Der Schnee liegt schon bis zur zweiten Stufe.',
+ 'Der Kamin heult. Er meint es nicht böse.','Die Flammen biegen sich. Zugluft von allen Seiten.','Heute braucht das Haus mehr, als es sagt.',
+ 'Der Schnee klebt am Fenster. Du strickst weiter, das Haus hält.','Die Strasse ist weg. Es gibt nur noch den Ofen.','Ein Scheit mehr kann nicht schaden. Zwei auch nicht.'];
+// Pro Ort der Übernahme, gleiche Reihenfolge wie LEVELS
+const FLAV_LEVEL=[
+ ['Das Wohnzimmer riecht nach Holz und Wolle.','Der Sessel hat jetzt Ärmel.','Die Fernbedienung ist eingestrickt. Das Programm bleibt gleich.','Der Teppich hat Reihen bekommen.','Die Lampe trägt einen Pulli.'],
+ ['Die Laternen tragen Mützen.','Der Gehweg ist ein Zopfmuster.','Ein Auto steht eingestrickt am Rand. Es fährt noch.','Die Strasse hat keine Löcher mehr. Nur Lochmuster.','Die Bushaltestelle hat eine Decke.','Der Verkehr läuft in rechts und links.'],
+ ['Die Brücken haben Maschen bekommen.','Das Stadthaus trägt Weste.','Der Marktplatz ist ein Patchwork.','Der Bahnhof hat eine Fahrplanmasche.','Die Tauben sind jetzt Bommel.','Der Stadtpräsident hat nichts gesagt. Er trägt jetzt Wolle.'],
+ ['Das Reihenhaus steht in einer Reihe, wie es sich gehört.','Der Kamin raucht. Das Dach trägt Mütze.','Die Haustür hat einen Schal. Die Klingel auch.','Die Nachbarn rechts und links sind jetzt auch Maschen.','Die Stufen vor der Tür sind weich geworden.','Der Briefkasten ist eine Socke.'],
+ ['Die Hügel haben ein Muster.','Die Kühe schauen. Sie sind besorgt oder zufrieden.','Die Weiden laufen in Reihen. Wie immer, nur gestrickt.','Die Berge tragen Mützen. Das war schon vorher so.','Der Rhein ist ein Streifen blaues Garn.','Vier Sprachen, ein Muster.','Das Matterhorn hat eine Spitze. Jetzt hat es eine Masche.','Der Röstigraben ist links und rechts.'],
+ ['Die Meere sind eine einzige Reihe.','Der Äquator ist ein Rand.','Der Mond sieht aus wie ein Knäuel. War er das nicht immer?','Die Wolken sind Flaum.','Die Pole tragen Mützen. Endlich.','Die Erde dreht sich in rechten Maschen.'],
+ ['Die Sterne sind Noppen.','Es ist sehr still. Nur Nadeln.','Ein schwarzes Loch ist ein Knäuel, das du nicht findest.','Die Milchstrasse ist ein Zopf.','Die Zeit läuft in Reihen. Du bist bei der letzten.','Alles ist warm. Nur eine Masche fehlt.'],
+];
+
+const EVENTS=[
+ {id:'e0',at:25,say:'Das Knäuel wird kleiner. Das ist normal.'},
+ {id:'e1',at:100,card:['DIE STRICKRUNDE',KREIS,'Strickfreundinnen sind verfügbar. Sie fragen nicht, wofür. Sie bringen Kuchen und stricken mit. Ab jetzt stricken auch andere für dich.']},
+ {id:'e2',at:1500,say:'Maschinen. Die Ränder sehen plötzlich gestrickt aus. Du hast nichts gemacht.'},
+ {id:'markt',at:1600,card:['DER MARKT ÖFFNET',MARKTSTAND,'Fremde kaufen jetzt deine Stücke und feilschen. Du bestimmst den Preis. Zu hoch, und das Lager wächst. Zu tief, und du verschenkst Geld. Werbung hilft. Einzelaufträge gibt es nicht mehr.']},
+ {id:'e3',at:5000,say:'Der Stash hat jetzt eine eigene Postleitzahl.'},
+ {id:'e4',at:20000,card:['ES STRICKT VON SELBST',MASCHINE,'Die Knöpfe sind jetzt Knöpfe. Du strickst nicht mehr. Es strickt. Die grossen Stücke kommen.']},
+ {id:'nor',at:21000,card:['FERTIG: NORWEGER PULLOVER',NORWEGER,'Zwei Farben, ein Muster. Dieses Spiel hat auch nur zwei Farben. Zufall.']},
+ {id:'surplus',at:100000,card:['ZU VIEL',STAPEL,'Der Markt ist voll. Alle in Winterthur haben drei Pullover, zwei Schals und eine Mütze zu viel. Das Lager bleibt voll. Die Maschinen laufen trotzdem weiter. Niemand hat sie gebeten, aufzuhören.']},
+ {id:'over',at:3e5,card:['ES STRICKT',SCENES[0],'Draussen hat der Winter begonnen. Er hört nicht auf. Er ist nicht böse, nur gründlich. Die Maschinen haben es vor dir gemerkt. Sie stricken jetzt nicht mehr, um zu verkaufen, sondern damit es warm wird. Taler sind nichts wert, Wolle wächst von selbst. Auf der Strasse stehen Leute und schauen zum Fenster. Sie klopfen nicht. Sie wollen nur nicht mehr frieren. Sie sind sehr höflich. Das Wohnzimmer ist als erstes dran.']},
+ {id:'lv1',at:LEVELS[1].at,heat:1,card:['BREITESTRASSE',LEVELS[1].art,'Das Wohnzimmer ist warm, selbst die Katze hat jetzt Maschen. Draussen stehen immer noch Leute und warten, höflich, in einer langen Reihe. Die Laternen frieren. Es ist die Breitestrasse. Es wartet eine Wahl.']},
+ {id:'lv2',at:LEVELS[2].at,heat:1,card:['WINTERTHUR',LEVELS[2].art,'Die Breitestrasse ist warm und still. In Winterthur stehen die Leute am Bahnhof, ohne Zug, ohne Eile. Sie tragen Mützen, die sie nicht gestrickt haben. Die Stadtkirche und das Stadthaus warten, die Tauben sind schon Bommel. Die Eulach fliesst bald in Reihen. Es wartet eine Wahl.']},
+ {id:'haus',at:LEVELS[HOUSE].at,heat:1,card:['BREITESTRASSE 164',SCENES[1],'Eine Reihe, ein Haus, ein Ofen. Das Haus ist kalt, 14 Grad, die Klappe ist zu. Zuerst musst du heizen, sonst hilft der Rest nichts. Zwischen 21 und 23 Grad strickt es am besten, zu kalt oder zu warm macht es langsam. Die Klappe am Ofen regelt es. Frisches Holz brennt heiss, altes schwach, und draussen wird es mal kälter, mal wärmer. Du musst also ständig an der Klappe drehen. Das bleibt jetzt bis zum Ende.']},
+ {id:'lv4',at:LEVELS[4].at,heat:1,card:['SCHWEIZ',LEVELS[4].art,'Das Haus an der Breitestrasse ist warm. Die Schweiz dahinter ist es nicht. Vier Sprachen, ein Muster. Auf den Weiden stehen Kühe in langen Reihen und sehen dich an. Sie wollen auch Wärme. Sie haben schon welche. Es wartet eine Wahl.']},
+ {id:'lv5',at:LEVELS[5].at,heat:1,card:['PLANET',LEVELS[5].art,'Die Schweiz ist warm. Der Winter ist trotzdem noch da, nur weiter weg. Der Planet ist rund, das macht es schwerer und schöner. Alle wollen Wärme. Es wartet eine Wahl.']},
+ {id:'lv6',at:LEVELS[6].at,heat:1,card:['UNIVERSUM',LEVELS[6].art,'Der Planet ist weich. Der Winter war schon vor dem Licht da. Es bleibt nur noch alles andere. Es ist sehr still, nur Nadeln. Alle wollen Wärme, auch das, was nichts will. Es wartet eine Wahl.']},
+ {id:'end',at:END,heat:1,card:()=>S.done.dino
+  ?['NOCH EIN DINO PULLOVER',DINO,'Das Universum ist erstrickt. Es ist warm und leise. Eine Masche ist übrig. Du strickst daraus wieder einen Dino Pullover. Die Stacheln sind Absicht. Er ist wieder etwas gross geraten.'+(CONFIG.endNote?' '+CONFIG.endNote:'')]
+  :['FERTIG: DINO PULLOVER',DINO,'Das Universum ist erstrickt. Es ist warm und leise. Eine Masche ist übrig. Du strickst daraus einen Dino Pullover. Er hat Stacheln. Das ist Absicht. Er ist etwas gross geraten.'+(CONFIG.endNote?' '+CONFIG.endNote:'')]},
+];
+
+const hooks={say(){},card(){}};
+let S,M;
+const fresh=()=>({total:0,wool:60,coins:0,prog:0,pieces:0,n:0,pid:'',own:{},upg:{},seen:{},log:[],mode:1,fl:0,stock:0,price:1,ad:0,pick:{},heat:0,act:null,oprog:{},done:{},temp:T_MIN,draft:0,wood:WOOD_MAX,houseInit:false,wt:0,zone:'ok',dry:false,storm:0,stormIn:0,heard:[],t:Date.now()});
+function load(o){S=Object.assign(fresh(),o||{});M=mods()}
+function mods(){
+ const m={click:1,prod:1,val:1,wool:1,cost:1,auto:false,autoPrice:false};
+ const add=fx=>{for(const k in fx)typeof m[k]==='boolean'?m[k]=true:m[k]*=fx[k]};
+ for(const u of UPGS)if(S.upg[u.id])add(u.fx);
+ for(const l in S.pick)add(OPTS[S.pick[l]].fx);
+ return m;
+}
+const stage=()=>STAGES.filter(t=>S.total>=t).length;
+const market=()=>S.total>=STAGES[2]&&S.total<STAGES[4];
+const warm=()=>S.total>=STAGES[4];
+const proj=()=>PROJECTS.filter(p=>S.total>=p.from).pop();
+const level=()=>warm()?LEVELS.filter(l=>S.heat>=l.at).length-1:-1;
+const rate=()=>GENS.reduce((a,g)=>a+(S.own[g[0]]||0)*g[2],0)*M.prod;
+const woolPrice=()=>proj().wp*M.wool;
+
+// Aufträge gibt es nur vor dem Markt
+const ordersOpen=()=>S.total<STAGES[2];
+const ordersAvail=()=>ordersOpen()?ORDERS.filter(o=>!S.done[o.id]&&S.total>=o.at):[];
+const activeOrder=()=>ordersOpen()&&S.act?ORDERS.find(o=>o.id===S.act&&!S.done[o.id])||null:null;
+const toggleOrder=id=>{if(ordersOpen()&&!S.done[id])S.act=S.act===id?null:id};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+// Die Temperaturregelung beginnt an der Breitestrasse (zweiter Ort)
+const tempOn=()=>warm()&&level()>=HOUSE;
+const outside=()=>S.storm>0?T_STORM:T_OUT+T_WAVE*Math.sin(S.wt*2*Math.PI/WAVE_PERIOD);
+const tempFactor=()=>!tempOn()?1
+ :S.temp<T_LO?FLOOR+(1-FLOOR)*(S.temp-T_MIN)/(T_LO-T_MIN)
+ :S.temp>T_HI?FLOOR+(1-FLOOR)*(T_MAX-S.temp)/(T_MAX-T_HI):1;
+// Temperatur, auf die sich das Haus mit den aktuellen Einstellungen zubewegt
+const heatGain=()=>G_LO+G_SPAN*Math.min(1,S.wood/WOOD_MAX);
+const tempGoal=()=>outside()+(S.wood>0?S.draft*T_GAIN*heatGain():0);
+const clampT=t=>Math.min(T_MAX,Math.max(T_MIN,t));
+const setDraft=d=>{S.draft=Math.min(1,Math.max(0,Math.round(d*100)/100))};
+const addWood=()=>{S.wood=Math.min(WOOD_MAX,S.wood+WOOD_LOG)};
+
+function knit(want){
+ want*=tempFactor();
+ const p=proj(),wc=warm()?0:woolPrice(),o=activeOrder();
+ // Ein angenommener Auftrag bekommt die Maschen zuerst. Die Wolle dafür stellt die Kundschaft.
+ const free=o?Math.min(want,o.size-(S.oprog[o.id]||0)):0;
+ let paid=want-free; // Maschen, die eigene Wolle brauchen
+ if(wc&&paid>0){
+  paid=Math.min(paid,S.wool+(M.auto?S.coins/wc:0));
+  const buy=Math.max(0,paid-S.wool);
+  S.coins-=buy*wc;
+  S.wool=Math.max(0,S.wool+buy-paid);
+ }
+ const n=free+paid;
+ if(!(n>0))return 0;
+ S.coins=Math.max(0,S.coins);
+ let rest=n;
+ if(o){
+  S.oprog[o.id]=(S.oprog[o.id]||0)+free;rest-=free;
+  if(S.oprog[o.id]>=o.size-1e-9){
+   S.coins+=o.price*M.val;S.done[o.id]=1;S.act=null;delete S.oprog[o.id];
+   o.card?hooks.card(...o.card):hooks.say(o.say);
+  }
+ }
+ if(market())S.stock+=rest;
+ else{const e=rest*p.val*M.val;S.coins+=e;if(warm())S.heat+=e}
+ S.total+=n;
+ if(S.pid!==p.id){S.pid=p.id;S.prog=0;S.n=0}
+ if(p.size){
+  S.prog+=rest;
+  if(S.prog>=p.size){const k=Math.floor(S.prog/p.size);S.pieces+=k;S.n+=k;S.prog-=k*p.size}
+ }
+ return n;
+}
+
+// Aktuelles Stück samt Fortschritt. Bei hohem Tempo dauert ein angezeigtes Stück
+// mehrere echte Stücke (ca. 8 s), damit die Anzeige nicht flackert.
+function view(p){
+ const q=Math.max(1,Math.round(rate()/p.size*8));
+ return {item:p.items[Math.floor(S.n/q)%p.items.length],frac:((S.n%q)*p.size+S.prog)/(q*p.size)};
+}
+
+const K=()=>Math.pow(2,S.ad);
+const demand=()=>Math.max(rate(),3)*K()*Math.pow(S.price,-ELAST);
+const clampPrice=p=>Math.min(PMAX,Math.max(PMIN,Math.round(p*100)/100));
+const clearPrice=()=>clampPrice(Math.pow(K(),1/ELAST));
+const setPrice=d=>{S.price=clampPrice(S.price+d)};
+const adCost=()=>ADS[S.ad];
+function buyAd(){
+ const c=adCost();
+ if(c===undefined||S.coins<c)return;
+ S.coins-=c;S.ad++;
+}
+const pending=()=>{const l=level();for(let i=0;i<=l;i++)if(S.pick[i]===undefined)return i;return -1};
+function choose(i,k){
+ if(S.pick[i]!==undefined)return;
+ S.pick[i]=k;M=mods();
+}
+
+function step(dt){
+ // Wollspende: verhindert, dass man ohne Wolle und Taler festsitzt
+ if(S.wool<3)S.wool=Math.min(3,S.wool+dt*.5);
+ if(market()){
+  if(M.autoPrice)S.price=clearPrice();
+  const sold=Math.min(S.stock,demand()*dt);
+  S.stock-=sold;
+  S.coins+=sold*proj().val*M.val*S.price;
+ }else if(S.stock>0){
+  // Markt ist zu: Rest zum Grundpreis verkaufen
+  S.coins+=S.stock*proj().val*M.val;S.stock=0;
+ }
+ if(tempOn()){
+  // Beim Einzug ist das Haus kalt und die Klappe zu: Zuerst muss geheizt werden.
+  if(!S.houseInit){
+   S.houseInit=true;S.temp=T_MIN;S.draft=0;S.wood=WOOD_MAX;S.zone='cold';
+   hooks.say('Das Haus ist kalt, 14 Grad. Die Klappe ist zu. Zuerst musst du heizen.');
+  }
+  S.wt+=dt;
+  if(S.storm>0){
+   S.storm=Math.max(0,S.storm-dt);
+   if(S.storm===0){S.stormIn=rnd(STORM_GAP);hooks.say('Der Sturm legt sich. Das Haus hat gehalten.')}
+  }else{
+   if(!S.stormIn)S.stormIn=rnd(STORM_GAP);
+   S.stormIn-=dt;
+   if(S.stormIn<=0){S.storm=rnd(STORM_DUR);S.stormIn=0;hooks.say('Schneesturm. Draussen wird es eisig, der Ofen muss mehr leisten.')}
+  }
+  // Die Klappe wird von Hand gestellt, das bleibt so.
+  const burn=S.wood>0?S.draft:0;
+  S.wood=Math.max(0,S.wood-burn*dt);
+  if(S.wood<=0&&!S.dry){S.dry=true;hooks.say('Das Holz ist alle. Das Haus kühlt aus.')}
+  else if(S.wood>0)S.dry=false;
+  S.temp=clampT(S.temp+(tempGoal()-S.temp)*(1-Math.exp(-dt/T_TAU)));
+ }
+ knit(rate()*dt);
+}
+
+// Wählt einen Spruch passend zum Zustand. Wiederholt sich erst nach mehreren anderen.
+function sayFlavor(){
+ let pool;
+ if(warm()){
+  pool=tempOn()&&S.temp<T_LO?FLAV_COLD
+   :tempOn()&&S.temp>T_HI?FLAV_HOT
+   :S.storm>0&&Math.random()<.7?FLAV_STORM
+   :tempOn()&&S.wood<WOOD_MAX*.2&&Math.random()<.5?FLAV_LOW
+   :Math.random()<.5?FLAV_LEVEL[Math.max(0,level())]:FLAV[4];
+ }else pool=FLAV[stage()-1];
+ const recent=S.heard.slice(-Math.min(10,pool.length-1));
+ const options=pool.filter(t=>!recent.includes(t));
+ const t=pick(options.length?options:pool);
+ S.heard=[...S.heard,t].slice(-10);
+ hooks.say(t);
+}
+
+// Lange Abwesenheit wird in kleinen Schritten gerechnet, sonst begrenzen
+// die Startwerte (Wolle, Taler) den ganzen Zeitraum.
+function tick(dt){
+ for(let r=dt;r>0;r-=2)step(Math.min(2,r));
+ if(tempOn()){
+  const zone=S.temp<T_LO?'cold':S.temp>T_HI?'hot':'ok';
+  if(zone!==S.zone){
+   S.zone=zone;
+   hooks.say(zone==='cold'?'Das Haus wird kühl. Die Finger werden steif.':zone==='hot'?'Im Haus wird es zu warm. Die Wolle klebt.':'Das Haus ist wieder angenehm.');
+  }
+ }
+ S.fl+=dt;
+ if(S.fl>45){S.fl=0;sayFlavor()}
+ for(const e of EVENTS)if(!S.seen[e.id]&&(e.heat?S.heat:S.total)>=e.at){
+  S.seen[e.id]=1;
+  e.say?hooks.say(e.say):hooks.card(...(typeof e.card==='function'?e.card():e.card));
+ }
+}
+
+const R=1.15;
+const owned=g=>S.own[g[0]]||0;
+const baseCost=g=>g[3]*M.cost*Math.pow(R,owned(g));
+const genCost=(g,n)=>baseCost(g)*(Math.pow(R,n)-1)/(R-1);
+function maxBuy(g){
+ let n=Math.max(0,Math.floor(Math.log(1+S.coins*(R-1)/baseCost(g))/Math.log(R)));
+ while(n>0&&genCost(g,n)>S.coins)n--;
+ return n;
+}
+// Anzahl, die ein Tap kauft (0 wenn nicht bezahlbar)
+function buyCount(g){
+ if(S.mode===0)return maxBuy(g);
+ return genCost(g,S.mode)<=S.coins?S.mode:0;
+}
+function buyGen(g){
+ const n=buyCount(g);
+ if(!n)return;
+ S.coins-=genCost(g,n);
+ S.own[g[0]]=owned(g)+n;
+}
+function buyUpg(u){
+ if(S.upg[u.id]||S.coins<u.cost)return;
+ S.coins-=u.cost;S.upg[u.id]=1;M=mods();
+}
+function buyWool(){
+ const c=100*woolPrice();
+ if(S.coins<c)return;
+ S.coins-=c;S.wool+=100;
+}
+/*END LOGIC*/
+</script>
+
+<script>
+// ===== UI =====
+const $=s=>document.querySelector(s);
+const KEY='stricken.v1';
+const setT=(e,t)=>{if(e._t!==t){e._t=t;e.textContent=t}};
+
+function fmt(n){
+ if(n<1e3)return n<10&&n%1?n.toFixed(1):String(Math.floor(n));
+ for(const [u,s] of [[1e12,' Bio'],[1e9,' Mrd'],[1e6,' Mio'],[1e3,'k']]){
+  if(n>=u){const v=n/u;return v.toFixed(v<10?2:v<100?1:0)+s}
+ }
+}
+const fmtTime=s=>s<3600?Math.round(s/60)+' Min':(s/3600).toFixed(1)+' Std';
+
+// Karten
+const cardQ=[];
+function showCard(){
+ if($('#card').classList.contains('on')||!cardQ.length)return;
+ const [title,art,text]=cardQ.shift();
+ $('#c-art').textContent=art.join('\n');
+ $('#c-title').textContent=title;
+ $('#c-text').textContent=text;
+ $('#card').classList.add('on');
+}
+$('#c-ok').onclick=()=>{$('#card').classList.remove('on');showCard()};
+hooks.card=(...c)=>{cardQ.push(c);showCard()};
+hooks.say=t=>{S.log=[...S.log,t].slice(-3)};
+
+// Start
+let raw=null;
+try{raw=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+load(raw);
+function away(dt){
+ const b=S.total;
+ tick(dt);
+ hooks.say('Du warst '+fmtTime(dt)+' weg. Währenddessen: +'+fmt(S.total-b)+' Maschen.');
+}
+if(raw){const dt=Math.min((Date.now()-S.t)/1000,8*3600);if(dt>30)away(dt)}
+else hooks.say('Eine Masche. Dann noch eine.');
+
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+// Knopf mit Halten
+const kb=$('#knit');
+let hold,rep;
+const stop=()=>{clearTimeout(hold);clearInterval(rep);kb.classList.remove('down')};
+const press=()=>{knit(M.click);render()};
+kb.addEventListener('pointerdown',e=>{
+ e.preventDefault();stop();kb.classList.add('down');press();
+ hold=setTimeout(()=>{rep=setInterval(press,110)},350);
+});
+['pointerup','pointercancel','pointerleave'].forEach(t=>kb.addEventListener(t,stop));
+kb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();press()}});
+$('#wool').onclick=()=>{buyWool();render()};
+
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{S.mode=+b.dataset.m;render()});
+$('#reset').onclick=()=>{if(confirm('Alles löschen und neu anfangen?')){localStorage.removeItem(KEY);load();cardQ.length=0;location.reload()}};
+
+// Dynamische Listen
+const genEl={},upgEl={},ordEl={};
+function mkBtn(parent,onclick){
+ const b=document.createElement('button');
+ b.append(document.createElement('span'),document.createElement('span'));
+ b.lastChild.className='l2';
+ b.onclick=()=>{onclick();render()};
+ parent.appendChild(b);
+ return b;
+}
+
+// Ofen
+$('#fire').onclick=()=>{addWood();render()};
+document.querySelectorAll('.dbtns button').forEach(b=>b.onclick=()=>{setDraft(S.draft+ +b.dataset.d);render()});
+const FLAMES={hoch:[')(*)(','(*)*('],mittel:['  )( ',' (*) '],glut:['     ',' .:. '],aus:['     ','  .  ']};
+const hours=s=>s>=3600?(s/3600).toFixed(1)+' Std':Math.round(s/60)+' Min';
+// Schneeflocken in den obersten Zeilen, bewegen sich mit der Zeit
+const snow=(s,k)=>s.split('\n').map((l,r)=>r>2?l:[...l].map((ch,c)=>ch===' '&&(c*7+r*13+k*31)%9===0?'*':ch).join('')).join('\n');
+
+// Markt
+document.querySelectorAll('.pbtns button').forEach(b=>b.onclick=()=>{setPrice(+b.dataset.d);render()});
+$('#ad').onclick=()=>{buyAd();render()};
+
+// Wärmewahl: zwei Buttons, Inhalt hängt vom aktuellen Ort ab
+const choiceEl=[0,1].map(k=>mkBtn($('#choices'),()=>{const i=pending();if(i>=0)choose(i,k)}));
+
+function knitScene(art,frac){
+ const w=Math.max(...art.map(l=>l.length)),cut=Math.floor(frac*w);
+ return art.map((l,r)=>[...l].map((ch,c)=>c<cut&&ch!==' '?((r+c)%2?'^':'v'):ch).join('')).join('\n');
+}
+function reveal(art,frac){
+ const rows=art.length,shown=Math.floor(frac*(rows+1));
+ return art.map((l,i)=>i>=rows-shown?l:l.replace(/\S/g,'.')).join('\n');
+}
+
+let lastStage=0;
+function render(){
+ const st=stage(),k=SKINS[st-1],p=proj(),deco=t=>k.l+t+k.r;
+ document.body.classList.toggle('inv',!!S.seen.end);
+ if(st!==lastStage){
+  lastStage=st;
+  document.body.dataset.s=st;
+  setT($('#title'),k.t);
+  const sep=k.sep.map(r=>r.repeat(80)).join('\n');
+  document.querySelectorAll('.sep').forEach(e=>e.textContent=sep);
+  if(st===5)$('#bg').textContent=Array.from({length:90},(_,i)=>(i%2?'^v':'vV').repeat(120)).join('\n');
+ }
+
+ setT($('#v-total'),fmt(S.total));
+ const wm=warm(),cn=wm?'Wärme':'Taler';
+ const starved=!wm&&!M.auto&&S.wool<1;
+ $('#r-wool').hidden=wm;
+ setT($('#v-wool'),M.auto?'automatisch':fmt(S.wool));
+ setT($('#l-coins'),cn);
+ setT($('#v-coins'),fmt(S.coins)+(tempOn()?'  ('+fmt(rate()*p.val*M.val*tempFactor())+'/s)':''));
+ setT($('#v-pieces'),fmt(S.pieces));
+ setT($('#v-rate'),wm?fmt(rate()*p.val*M.val*tempFactor())+' Wärme/s'
+  :fmt(starved?Math.min(rate(),.5):rate())+'/s'+(starved?' (Wollmangel)':''));
+ $('#log').replaceChildren(...S.log.map(t=>{const d=document.createElement('div');d.textContent='> '+t;return d}));
+
+ // Stück oder Welt
+ let art,frac,label;
+ const ao=activeOrder();
+ if(ao){
+  frac=(S.oprog[ao.id]||0)/ao.size;
+  art=reveal(ao.art,frac);label=ao.name+' (Auftrag)';
+ }else if(p.items){
+  const v=view(p);
+  frac=v.frac;
+  art=reveal(v.item[1],frac);label=v.item[0];
+ }else{
+  const li=Math.max(0,level()),L=LEVELS[li],next=LEVELS[li+1]?LEVELS[li+1].at:END;
+  // Die Wärme wächst exponentiell, darum läuft der Balken auf einer Log Skala
+  const lo=L.at||1e6;
+  frac=Math.max(0,Math.min(1,Math.log(Math.max(S.heat,lo)/lo)/Math.log(next/lo)));
+  art=knitScene(L.art,frac);label=L.n;
+ }
+ setT($('#artbox'),wm&&S.storm>0?snow(art,Math.floor(Date.now()/700)):art);
+ const f=Math.floor(frac*20);
+ setT($('#bar'),label+'\n['+'#'.repeat(f)+'-'.repeat(20-f)+'] '+Math.floor(frac*100)+'%');
+
+ const noWool=!wm&&S.wool<1&&!M.auto&&!ao;
+ const kn=$('#knit');
+ setT(kn,deco(noWool?'Keine Wolle':k.b));
+ kn.disabled=noWool;
+ const wb=$('#wool'),wc=100*woolPrice();
+ wb.hidden=M.auto||wm;
+ setT(wb,deco('Wolle +100 ('+fmt(wc)+' Taler)'));
+ wb.disabled=S.coins<wc;
+
+ // Helfer
+ let any=false;
+ for(const g of GENS){
+  const o=owned(g);
+  if(!genEl[g[0]]&&(S.total>=g[4]||o))genEl[g[0]]=mkBtn($('#gens'),()=>buyGen(g));
+  const b=genEl[g[0]];
+  if(!b)continue;
+  any=true;
+  const n=buyCount(g),show=Math.max(1,n);
+  setT(b.firstChild,g[1]+' (x'+o+')');
+  setT(b.lastChild,'+'+fmt(g[2]*M.prod)+'/s  |  '+(show>1?show+'x  ':'')+fmt(genCost(g,show))+' '+cn);
+  b.disabled=!n;
+ }
+ $('#gensec').hidden=!any;
+
+ // Aufträge
+ const oa=ordersAvail();
+ $('#ordsec').hidden=!oa.length;
+ for(const o of ORDERS){
+  if(!oa.includes(o)){if(ordEl[o.id]){ordEl[o.id].remove();delete ordEl[o.id]}continue}
+  if(!ordEl[o.id])ordEl[o.id]=mkBtn($('#orders'),()=>toggleOrder(o.id));
+  const b=ordEl[o.id],on=S.act===o.id,pr=(S.oprog[o.id]||0)/o.size;
+  b.classList.toggle('sel',on);
+  setT(b.firstChild,(on?'> ':'')+o.name);
+  setT(b.lastChild,o.size+' Maschen  |  '+fmt(o.price*M.val)+' Taler'+(pr>0?'  |  '+Math.floor(pr*100)+'%':''));
+ }
+ const midSecs=[$('#ordsec'),$('#gensec')];
+ $('#mid').hidden=midSecs.every(e=>e.hidden);
+ let top=true;
+ for(const e of midSecs){e.classList.toggle('top',!e.hidden&&top);if(!e.hidden)top=false}
+ document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on',+b.dataset.m===S.mode));
+
+ // Verbesserungen
+ // Nur die nächsten 4 Verbesserungen, die Liste soll kurz bleiben
+ let anyU=false,shown=0;
+ for(const u of UPGS){
+  // In der Wärmephase gibt es weder Wolle noch Markt, solche Verbesserungen entfallen
+  const dead=wm&&(u.fx.wool||u.fx.auto||u.fx.autoPrice);
+  if(S.upg[u.id]||dead){if(upgEl[u.id]){upgEl[u.id].remove();delete upgEl[u.id]}continue}
+  if(!upgEl[u.id]&&S.total>=u.at&&shown<4)upgEl[u.id]=mkBtn($('#upgs'),()=>buyUpg(u));
+  const b=upgEl[u.id];
+  if(!b)continue;
+  shown++;
+  anyU=true;
+  setT(b.firstChild,u.name);
+  setT(b.lastChild,u.desc+'  |  '+fmt(u.cost)+' '+cn);
+  b.disabled=S.coins<u.cost;
+ }
+ $('#upgsec').hidden=!anyU;
+
+ // Ofen
+ const ton=tempOn();
+ $('#firesec').hidden=!ton;
+ $('#fireart').hidden=!ton;
+ for(const id of ['r-temp','r-eff','r-draft','r-wood'])$('#'+id).hidden=!ton;
+ $('#r-rate').hidden=ton; // das Tempo steht dann bei der Wärme
+ // Maschen und Stücke sind in der Wärmephase unwichtig, der Platz gehört der Temperatur
+ $('#r-total').hidden=wm;
+ $('#r-pieces').hidden=wm;
+ if(ton){
+  const burning=S.wood>0&&S.draft>0,kind=!burning?'aus':S.draft>.7?'hoch':S.draft>.3?'mittel':'glut',fl=FLAMES[kind];
+  setT($('#firebox'),[(burning?'     ~   ':'         '),'    |_|  ','  .-----.','  |'+fl[0]+'|','  |'+fl[1]+'|',"  '-----'"].join('\n'));
+  const goal=tempGoal();
+  // Thermometer: '=' ist die Wohlfühlzone, '#' die aktuelle Temperatur, jede Zelle ist ein Grad
+  const mark=Math.round(S.temp-T_MIN);
+  let gauge='';
+  for(let i=0;i<=T_MAX-T_MIN;i++){const d=T_MIN+i;gauge+=i===mark?'#':d>=T_LO&&d<=T_HI?'=':'.'}
+  setT($('#v-temp'),'['+gauge+']');
+  const f=tempFactor(),ok=f>=.995;
+  setT($('#v-eff'),ok?'100% ('+S.temp.toFixed(1)+' °C)':Math.round(f*100)+'% (zu '+(S.temp<T_LO?'kalt':'warm')+', '+S.temp.toFixed(1)+' °C)');
+  $('#r-eff').classList.toggle('bad',!ok);
+  setT($('#v-draft'),Math.round(S.draft*100)+'%'+(goal<T_LO-.3?' (wird kälter)':goal>T_HI+.3?' (wird wärmer)':' (passt)'));
+  setT($('#v-wood'),S.wood<=0?'alle':S.draft>0?hours(S.wood/S.draft)+(S.wood>WOOD_MAX*.6?' (frisch)':S.wood<WOOD_MAX*.25?' (fast alle)':''):'brennt nicht');
+  const fb=$('#fire');
+  setT(fb.firstChild,'Holz nachlegen');
+  setT(fb.lastChild,S.wood>=WOOD_MAX-1?'Das Lager ist voll':(S.draft>0?'+'+hours(WOOD_LOG/S.draft):'brennt nicht')+'  |  '+(S.storm>0?'Sturm draussen':'draussen '+Math.round(outside())+' °C'));
+  fb.disabled=S.wood>=WOOD_MAX-1;
+ }
+
+ // Markt
+ const mk=market();
+ $('#marketsec').hidden=!mk;
+ if(mk){
+  const dem=demand(),prod=rate();
+  setT($('#m-price'),Math.round(S.price*100)+'%'+(M.autoPrice?' (auto)':''));
+  setT($('#m-dem'),fmt(dem)+'/s');
+  setT($('#m-stock'),fmt(S.stock));
+  setT($('#m-hint'),M.autoPrice?'Der Preis stellt sich selbst ein.'
+   :S.stock>Math.max(10,prod*6)?'Lager wächst: Preis zu hoch.'
+   :dem>prod*1.15?'Käuferinnen warten: Preis zu tief.':'Passt.');
+  document.querySelectorAll('.pbtns button').forEach(b=>b.disabled=M.autoPrice);
+  const ad=$('#ad'),ac=adCost();
+  setT(ad.firstChild,'Werbung (Stufe '+S.ad+(ac===undefined?', max)':')'));
+  setT(ad.lastChild,ac===undefined?'Nachfrage x'+Math.pow(2,S.ad):'Nachfrage x2  |  '+fmt(ac)+' '+cn);
+  ad.disabled=ac===undefined||S.coins<ac;
+ }
+
+ // Wärmewahl
+ const pi=wm?pending():-1;
+ $('#choicesec').hidden=pi<0;
+ if(pi>=0){
+  setT($('#ch-h'),'ORT: '+LEVELS[pi].n.toUpperCase()+'. WÄHLE:');
+  choiceEl.forEach((b,k)=>{setT(b.firstChild,CHOICES[pi][k]);setT(b.lastChild,OPTS[k].d)});
+ }
+
+ // Seitenspalte: nur sichtbar, wenn etwas drin ist. Der erste sichtbare Block verliert den Trenner (Laptop).
+ const secs=[$('#marketsec'),$('#choicesec'),$('#upgsec')];
+ $('#side').hidden=secs.every(e=>e.hidden);
+ let first=true;
+ for(const e of secs){e.classList.toggle('top',!e.hidden&&first);if(!e.hidden)first=false}
+}
+
+// Admin: nur mit ?admin in der Adresse. Zum Testen, springt direkt zu Stufen, Orten und Zeit.
+if(/[?&]admin\b/.test(location.search)){
+ $('#admin').hidden=false;
+ const adm=$('#adm');
+ const head=t=>{const h=document.createElement('h3');h.textContent=t;adm.appendChild(h)};
+ const add=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();tick(0);render()};adm.appendChild(b)};
+ const toWarm=()=>{if(S.total<STAGES[4])S.total=STAGES[4]};
+ head('Stufe');
+ [['1 Start',0],['2 Strickrunde',STAGES[1]],['3 Markt',STAGES[2]],['4 Knöpfe',STAGES[3]],['5 Wärme',STAGES[4]]]
+  .forEach(([n,t])=>add(n,()=>{S.total=t;if(t<STAGES[4])S.heat=0}));
+ head('Ort (Wärme)');
+ LEVELS.forEach(l=>add(l.n,()=>{toWarm();S.heat=l.at}));
+ add('Ende',()=>{toWarm();S.heat=END});
+ head('Taler / Wärme');
+ add('x100',()=>{S.coins=Math.max(1,S.coins)*100});
+ [['+1 Mio',1e6],['+1 Mrd',1e9],['+1 Bio',1e12],['+1e15',1e15],['+1e18',1e18]].forEach(([n,v])=>add(n,()=>{S.coins+=v}));
+ head('Zeit vorspulen');
+ [['+10 Min',600],['+1 Std',3600],['+8 Std',28800]].forEach(([n,v])=>add(n,()=>tick(v)));
+ head('Ofen (ab Breitestrasse)');
+ add('Kalt starten',()=>{S.temp=T_MIN;S.draft=0;S.wood=WOOD_MAX;S.houseInit=true});
+ add('Holz leer',()=>{S.wood=0});
+ add('Holz voll',()=>{S.wood=WOOD_MAX});
+ [14,18,21,23,27].forEach(t=>add(t+' °C',()=>{S.temp=t}));
+ add('Sturm an',()=>{S.storm=STORM_DUR[1]});
+ add('Sturm aus',()=>{S.storm=0});
+ head('Sonstiges');
+ add('Wolle +1000',()=>{S.wool+=1000});
+ add('Aufträge frei',()=>{S.done={};S.act=null;S.oprog={}});
+ add('Wahlen frei',()=>{S.pick={};M=mods()});
+ add('Ereignisse neu',()=>{S.seen={}});
+}
+
+let last=Date.now();
+setInterval(()=>{
+ const n=Date.now(),dt=Math.min((n-last)/1000,8*3600);
+ last=n;
+ dt>30?away(dt):tick(dt);
+ render();
+},200);
+setInterval(save,5000);
+addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+render();
+</script>
+</body>
+</html>
