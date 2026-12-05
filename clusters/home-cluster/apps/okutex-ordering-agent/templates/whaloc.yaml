@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "okutex-ordering-agent.whaloc" . }}
+  labels:
+    {{- include "okutex-ordering-agent.labels" . | nindent 4 }}
+    app.kubernetes.io/component: whaloc
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "okutex-ordering-agent.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: whaloc
+  template:
+    metadata:
+      labels:
+        {{- include "okutex-ordering-agent.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: whaloc
+    spec:
+      securityContext:
+        # Whaloc laeuft als uid 1000 und schreibt nach /data
+        fsGroup: 1000
+      containers:
+        - name: whaloc
+          image: {{ .Values.whaloc.image }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.whaloc.port }}
+              protocol: TCP
+          env:
+            - name: WHALOC_PUBLIC_URL
+              value: http://{{ include "okutex-ordering-agent.whaloc" . }}:{{ .Values.whaloc.port }}
+            - name: WHALOC_WEBHOOK_URL
+              value: http://{{ include "okutex-ordering-agent.fullname" . }}:{{ .Values.backend.port }}/meta-webhooks
+            - name: WHALOC_APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: META_APP_SECRET
+            - name: WHALOC_WEBHOOK_VERIFY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: META_WEBHOOK_VERIFY_TOKEN
+            - name: WHALOC_VERIFY_ON_START
+              value: "true"
+            - name: WHALOC_DB_PATH
+              value: /data/whaloc.db
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.whaloc.port }}
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.whaloc.port }}
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            {{- toYaml .Values.whaloc.resources | nindent 12 }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "okutex-ordering-agent.fullname" . }}-whaloc-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "okutex-ordering-agent.whaloc" . }}
+  labels:
+    {{- include "okutex-ordering-agent.labels" . | nindent 4 }}
+    app.kubernetes.io/component: whaloc
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ .Values.whaloc.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "okutex-ordering-agent.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: whaloc

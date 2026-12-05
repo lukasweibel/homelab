@@ -1,0 +1,5 @@
+apiVersion: v2
+name: okutex-ordering-agent
+description: Okutex ordering agent with Whaloc WhatsApp emulator
+type: application
+version: 0.1.0

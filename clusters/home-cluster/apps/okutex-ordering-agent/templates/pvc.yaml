@@ -1,0 +1,16 @@
+{{- range $name, $size := .Values.persistence.volumes }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "okutex-ordering-agent.fullname" $ }}-{{ $name }}
+  labels:
+    {{- include "okutex-ordering-agent.labels" $ | nindent 4 }}
+spec:
+  accessModes:
+    - {{ $.Values.persistence.accessMode }}
+  storageClassName: {{ $.Values.persistence.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ $size }}
+{{- end }}

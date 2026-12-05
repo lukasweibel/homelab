@@ -1,0 +1,49 @@
+nameOverride: ""
+fullnameOverride: ""
+
+imagePullSecrets:
+  - name: okutex-registry-pull
+
+# Secret mit MONGODB_CONNECTION_STRING, LLM_HUB_API_KEY, OKUTEX_YOOSOFT_API_KEY,
+# WHATSAPP_ACCESS_TOKEN, META_APP_SECRET, META_WEBHOOK_VERIFY_TOKEN
+secretName: okutex-ordering-agent-secrets
+
+backend:
+  image:
+    repository: registry.b164.dev/okutex-ordering-agent
+    # wird von `just release` im Agent Repo gesetzt
+    tag: "sha-7fe156f7c294-dirty-130740"
+    pullPolicy: IfNotPresent
+  port: 8000
+  nodeSelector:
+    kubernetes.io/hostname: rpi-3
+  env:
+    EMBED_DEVICE: cpu
+    VISION_DATA_DIR: /app/vision_data
+    AGENT_TRACE_ENABLED: "false"
+    # Test Tenant, Umstellung auf Prod ist eine bewusste Entscheidung
+    YOOSOFT_BASE_URL: https://cluster2.yoo-soft.cloud/usokutex/Test/Client/ERP
+  resources:
+    requests:
+      cpu: 200m
+      memory: 1Gi
+    limits:
+      memory: 2560Mi
+
+whaloc:
+  image: ghcr.io/dgadelha/whaloc@sha256:31edffceedce643f10aa2d2f2079eaa42a46daf5aa03b42fe7cbe01293498334
+  port: 8080
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 384Mi
+
+persistence:
+  storageClass: longhorn-replicated
+  accessMode: ReadWriteOnce
+  volumes:
+    hf-cache: 2Gi
+    vision-data: 1Gi
+    whaloc-data: 1Gi
