@@ -31,6 +31,11 @@ spec:
               value: Registry
             - name: REGISTRY_AUTH_HTPASSWD_PATH
               value: /auth/{{ .Values.auth.secretKey }}
+            - name: REGISTRY_LOG_LEVEL
+              value: info
+            # ohne Collector spammt der Tracing Exporter localhost:4318
+            - name: OTEL_TRACES_EXPORTER
+              value: none
           # /v2/ antwortet mit Auth immer 401, ein httpGet Probe wuerde fehlschlagen
           livenessProbe:
             tcpSocket:

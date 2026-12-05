@@ -32,6 +32,10 @@ spec:
               default: true
             exposedPort: 443
             protocol: TCP
+            transport:
+              respondingTimeouts:
+                # Registry Pushes: grosse Layer brauchen laenger als die 60s Default
+                readTimeout: 900s
         providers:
           kubernetesCRD:
             enabled: true
