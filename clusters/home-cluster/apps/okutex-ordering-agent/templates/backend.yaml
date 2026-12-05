@@ -76,7 +76,7 @@ spec:
       volumes:
         - name: hf-cache
           persistentVolumeClaim:
-            claimName: {{ include "okutex-ordering-agent.fullname" . }}-hf-cache
+            claimName: {{ include "okutex-ordering-agent.fullname" . }}-hf-cache-local
         - name: vision-data
           persistentVolumeClaim:
             claimName: {{ include "okutex-ordering-agent.fullname" . }}-vision-data

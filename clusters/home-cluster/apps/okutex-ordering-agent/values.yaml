@@ -19,6 +19,10 @@ backend:
     kubernetes.io/hostname: rpi-3
   env:
     EMBED_DEVICE: cpu
+    # kleinere Speicherspitze bei der Bildanalyse (Default 32)
+    EMBED_BATCH_SIZE: "8"
+    # Torch nutzt sonst alle 4 Kerne und haengt Kubelet und Longhorn auf dem Pi ab
+    OMP_NUM_THREADS: "2"
     VISION_DATA_DIR: /app/vision_data
     AGENT_TRACE_ENABLED: "false"
     # Test Tenant, Umstellung auf Prod ist eine bewusste Entscheidung
@@ -28,6 +32,7 @@ backend:
       cpu: 200m
       memory: 1Gi
     limits:
+      cpu: "2"
       memory: 2560Mi
 
 whaloc:
@@ -54,6 +59,11 @@ persistence:
   storageClass: longhorn-replicated
   accessMode: ReadWriteOnce
   volumes:
-    hf-cache: 2Gi
-    vision-data: 1Gi
-    whaloc-data: 1Gi
+    # local-path: Modell Cache ohne Longhorn I/O, das Backend ist ohnehin auf rpi-3 gepinnt
+    hf-cache-local:
+      size: 2Gi
+      storageClass: local-path
+    vision-data:
+      size: 1Gi
+    whaloc-data:
+      size: 1Gi

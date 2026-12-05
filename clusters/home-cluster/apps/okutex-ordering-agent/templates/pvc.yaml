@@ -1,4 +1,4 @@
-{{- range $name, $size := .Values.persistence.volumes }}
+{{- range $name, $volume := .Values.persistence.volumes }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -9,8 +9,8 @@ metadata:
 spec:
   accessModes:
     - {{ $.Values.persistence.accessMode }}
-  storageClassName: {{ $.Values.persistence.storageClass | quote }}
+  storageClassName: {{ default $.Values.persistence.storageClass $volume.storageClass | quote }}
   resources:
     requests:
-      storage: {{ $size }}
+      storage: {{ $volume.size }}
 {{- end }}
