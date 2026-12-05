@@ -116,6 +116,12 @@ config:
           - "Knitting Game":
               href: https://knitting-game.b164.dev/
               description: Stricken
+          - "Okutex Agent":
+              href: https://okutex.b164.dev/
+              description: Okutex Ordering Agent Konsole
+          - "Okutex Whaloc":
+              href: https://okutex-whaloc.b164.dev/
+              description: WhatsApp Emulator (Kundenseite)
       - Security:
           - "Authentik":
               href: https://auth.b164.dev/
