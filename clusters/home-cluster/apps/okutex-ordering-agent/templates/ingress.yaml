@@ -1,0 +1,35 @@
+{{- if .Values.ingress.enabled }}
+{{- $backend := dict "name" (include "okutex-ordering-agent.fullname" .) "host" .Values.ingress.backendHost "port" .Values.backend.port "component" "backend" }}
+{{- $whaloc := dict "name" (include "okutex-ordering-agent.whaloc" .) "host" .Values.ingress.whalocHost "port" .Values.whaloc.port "component" "whaloc" }}
+{{- range $target := list $backend $whaloc }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $target.name }}
+  labels:
+    {{- include "okutex-ordering-agent.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $target.component }}
+  {{- with $.Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ $.Values.ingress.className }}
+  tls:
+    - hosts:
+        - {{ $target.host | quote }}
+      secretName: {{ $target.name }}-tls
+  rules:
+    - host: {{ $target.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $target.name }}
+                port:
+                  number: {{ $target.port }}
+{{- end }}
+{{- end }}

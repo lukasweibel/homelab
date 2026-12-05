@@ -40,6 +40,16 @@ whaloc:
     limits:
       memory: 384Mi
 
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-cloudflare
+  backendHost: okutex.b164.dev
+  whalocHost: okutex-whaloc.b164.dev
+
 persistence:
   storageClass: longhorn-replicated
   accessMode: ReadWriteOnce
