@@ -205,6 +205,9 @@ filtering:
     - domain: knitting-game.b164.dev
       answer: 192.168.1.3
       enabled: true
+    - domain: registry.b164.dev
+      answer: 192.168.1.3
+      enabled: true
   safe_fs_patterns:
     - /opt/adguardhome/work/userfilters/*
   safebrowsing_cache_size: 1048576

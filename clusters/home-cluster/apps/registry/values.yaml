@@ -1,0 +1,48 @@
+replicaCount: 1
+
+image:
+  repository: registry
+  tag: "3.0.0"
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 5000
+  targetPort: 5000
+
+ingress:
+  enabled: true
+  className: "traefik"
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-cloudflare
+  hosts:
+    - host: registry.b164.dev
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - registry.b164.dev
+      secretName: registry-b164-dev-tls
+
+persistence:
+  size: 10Gi
+  storageClass: "longhorn-replicated"
+  accessMode: ReadWriteOnce
+
+auth:
+  secretName: registry-auth
+  secretKey: htpasswd
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
