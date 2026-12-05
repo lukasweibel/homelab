@@ -65,5 +65,8 @@ persistence:
       storageClass: local-path
     vision-data:
       size: 1Gi
+    # ERP Snapshot der Evals, wird einmalig per kubectl cp befuellt oder mit app.evals.record aufgenommen
+    eval-snapshot:
+      size: 1Gi
     whaloc-data:
       size: 1Gi

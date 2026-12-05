@@ -69,6 +69,8 @@ spec:
             - name: vision-data
               mountPath: /app/vision_data
               readOnly: true
+            - name: eval-snapshot
+              mountPath: /app/evals/snapshot
             - name: logs
               mountPath: /app/logs
           resources:
@@ -80,6 +82,9 @@ spec:
         - name: vision-data
           persistentVolumeClaim:
             claimName: {{ include "okutex-ordering-agent.fullname" . }}-vision-data
+        - name: eval-snapshot
+          persistentVolumeClaim:
+            claimName: {{ include "okutex-ordering-agent.fullname" . }}-eval-snapshot
         - name: logs
           emptyDir: {}
 ---
