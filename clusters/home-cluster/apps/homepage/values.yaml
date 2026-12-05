@@ -85,6 +85,10 @@ config:
               href: https://grafana.b164.dev/
               description: Monitoring & Dashboards
               icon: grafana
+          - "Registry":
+              href: https://registry.b164.dev/v2/_catalog
+              description: Private Container Registry
+              icon: docker
       - Automation:
           - "n8n":
               href: https://n8n.b164.dev/
