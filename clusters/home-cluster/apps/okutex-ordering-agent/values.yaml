@@ -12,7 +12,7 @@ backend:
   image:
     repository: registry.b164.dev/okutex-ordering-agent
     # wird von `just release` im Agent Repo gesetzt
-    tag: "sha-7fe156f7c294-dirty-131138"
+    tag: "sha-7fe156f7c294-dirty-080227"
     pullPolicy: IfNotPresent
   port: 8000
   nodeSelector:
