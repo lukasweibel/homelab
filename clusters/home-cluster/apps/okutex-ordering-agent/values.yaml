@@ -36,7 +36,7 @@ backend:
       memory: 2560Mi
 
 whaloc:
-  image: ghcr.io/dgadelha/whaloc@sha256:31edffceedce643f10aa2d2f2079eaa42a46daf5aa03b42fe7cbe01293498334
+  image: ghcr.io/dgadelha/whaloc@sha256:d2c0a909093e3cf93c9ed69681f4a1a273de648b9b5cf3789c1014c4dbf2593f
   port: 8080
   resources:
     requests:
