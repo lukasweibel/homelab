@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: keel-factory
+  namespace: keel-factory
+  labels:
+    app.kubernetes.io/name: keel-factory
+    app.kubernetes.io/part-of: keel-factory
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-cloudflare
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - keel-factory.b164.dev
+      secretName: keel-factory-b164-dev-tls
+  rules:
+    - host: keel-factory.b164.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: keel-orchestrator
+                port:
+                  number: 8080

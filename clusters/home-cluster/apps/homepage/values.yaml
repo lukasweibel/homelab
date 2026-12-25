@@ -94,6 +94,9 @@ config:
               href: https://n8n.b164.dev/
               description: Workflow Automation
               icon: n8n
+          - "Keel Factory":
+              href: https://keel-factory.b164.dev/
+              description: Issue zu PR Agent Factory
       - Finance:
           - "Actual Budget":
               href: https://budget.b164.dev/
