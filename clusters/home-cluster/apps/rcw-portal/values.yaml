@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: lukasweibel99/rcw-portal
-  tag: "sha-d91000720f284623e527daa4bc35e201b1d0c439"
+  tag: "sha-7dc75f1bf7a3e5ebd90a46d380b874737470212d"
   pullPolicy: Always
 
 nameOverride: ""
