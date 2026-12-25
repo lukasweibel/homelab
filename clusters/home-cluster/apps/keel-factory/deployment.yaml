@@ -27,7 +27,7 @@ spec:
         - name: keel-registry-pull
       containers:
         - name: orchestrator
-          image: registry.b164.dev/keel-orchestrator:0.1.0
+          image: registry.b164.dev/keel-orchestrator:0.1.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -45,8 +45,6 @@ spec:
                   key: GITHUB_APP_INSTALLATION_ID
             - name: GITHUB_APP_PRIVATE_KEY_PATH
               value: /secrets/app-key.pem
-            - name: TARGET_REPO
-              value: lukasweibel/rcw-portal
             - name: BASE_BRANCH
               value: main
             - name: TRIGGER_LABEL
