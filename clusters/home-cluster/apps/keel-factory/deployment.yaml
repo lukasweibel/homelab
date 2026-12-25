@@ -20,6 +20,9 @@ spec:
         app.kubernetes.io/part-of: keel-factory
     spec:
       serviceAccountName: keel-orchestrator
+      securityContext:
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
       imagePullSecrets:
         - name: keel-registry-pull
       containers:
